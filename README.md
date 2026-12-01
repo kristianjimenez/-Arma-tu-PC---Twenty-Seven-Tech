@@ -35,7 +35,7 @@ No valida altura del cooler ni largo de la tarjeta gráfica.
 
 ## Tecnologías
 
-React 18 · TypeScript · Vite · Tailwind CSS 4 · componentes shadcn/ui (Radix) · Lucide · Sonner · html-to-image y jsPDF para el presupuesto.
+React 18 · TypeScript · Vite 6 · Tailwind CSS 4 · componentes shadcn/ui (Radix) · Lucide · Sonner · html-to-image y jsPDF · Vercel Serverless Functions · PostgreSQL (Neon).
 
 ## Cómo ejecutarlo
 
@@ -43,7 +43,8 @@ Requisitos: [Node.js](https://nodejs.org/) 20 o superior.
 
 ```bash
 npm install
-npm run dev        # servidor local, normalmente en http://localhost:5173
+npm run dev        # servidor local en http://localhost:5173 (proxy /api a Vercel)
+npm run typecheck  # verificación de tipos con TypeScript
 npm run build      # versión de producción en /dist
 npm run preview    # probar la versión de producción
 ```
@@ -51,6 +52,11 @@ npm run preview    # probar la versión de producción
 ## Estructura
 
 ```
+api/
+└── [...route].ts            API serverless de Vercel (catálogo, BCV, auth, builds, pedidos, admin)
+db/
+├── schema.sql               Esquema PostgreSQL (Neon)
+└── seed.sql                 Catálogo y equipos iniciales
 src/app/
 ├── App.tsx                  Página principal y flujo del configurador
 ├── components/
@@ -60,18 +66,24 @@ src/app/
 │   ├── BuildSummary.tsx     Resumen del equipo, totales y botones
 │   ├── CheckoutDialog.tsx   Finalizar pedido (WhatsApp o local)
 │   ├── LoginPage.tsx        Registro e ingreso
+│   ├── AdminPanel.tsx       Dashboard, pedidos pendientes e inventario
+│   ├── PartFormDialog.tsx   Alta y edición de piezas del inventario
 │   └── ui/                  Componentes base (shadcn/ui)
 ├── data/
 │   ├── store-info.ts        WhatsApp, Instagram, dirección, IVA
-│   ├── pc-components.ts     Catálogo y precios
-│   └── presets.ts           Equipos listos
+│   ├── pc-components.ts     Catálogo base y respaldo
+│   └── presets.ts           Equipos listos base
 ├── utils/
 │   ├── compatibility.ts     Reglas de compatibilidad
 │   └── build-performance.ts Nivel de rendimiento y juegos
 └── lib/
-    ├── auth.ts              Cuentas (demo local)
-    ├── builds.ts            Builds guardados y autoguardado
-    └── orders.ts            Código y mensaje del pedido
+    ├── api.ts               Cliente HTTP (/api/*) con token Bearer
+    ├── auth.ts              Registro, ingreso y verificación de sesión
+    ├── bcv.ts               Consulta y caché de tasa BCV
+    ├── builds.ts            Builds guardados en servidor y borrador local
+    ├── catalog-admin.ts     Carga del catálogo y operaciones CRUD admin
+    ├── images.ts            Carga de imágenes en PostgreSQL
+    └── orders.ts            Creación de pedido y mensaje de WhatsApp
 public/img/components/       Imágenes de los productos
 scripts/                     Generador de ilustraciones
 ```
@@ -109,13 +121,12 @@ El repositorio incluye un flujo de GitHub Actions que publica el sitio en GitHub
 
 - **Pago y envío fuera del sitio.** El pedido queda registrado en la base de datos, pero el pago y la entrega se coordinan por WhatsApp o en el local. No hay pasarela de pago ni notificaciones por correo.
 - **Los precios y el stock son referenciales** y deben confirmarse con la tienda.
-- El catálogo es pequeño (36 piezas, 3 plataformas) y está pensado para la demostración.
+- El catálogo inicial es pequeño (37 piezas, 3 plataformas) y es gestionable desde el panel de administración.
 
 ## Trabajo futuro
 
-- API y base de datos para cuentas, pedidos e inventario real (con contraseñas cifradas en el servidor).
-- Panel para que la tienda vea y gestione los pedidos y edite precios y stock.
-- Más reglas de compatibilidad (cooler, largo de gráfica, consumo real).
+- Pasarela de pago en línea y notificaciones automáticas por correo o WhatsApp API.
+- Más reglas de compatibilidad (altura de cooler, largo de gráfica, consumo real).
 - Fotos reales de todos los productos y más marcas.
 
 ## Créditos

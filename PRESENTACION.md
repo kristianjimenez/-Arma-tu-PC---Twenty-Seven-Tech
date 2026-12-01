@@ -24,7 +24,7 @@ Esto es un apoyo para ordenar la presentación; las palabras las ponen ustedes.
    - **Finalizar pedido**: elegir pagar por WhatsApp o en el local, escribir nombre y teléfono, y se abre WhatsApp con el pedido (con código T27-...) ya redactado. Mostrar el mensaje en el celular.
    - Descargar presupuesto (banner/PDF) y "Mis builds" (requiere cuenta).
 4. **Cómo está hecho (2 min):** React + TypeScript + Vite + Tailwind; reglas de compatibilidad en `utils/compatibility.ts`; catálogo, usuarios, pedidos e imágenes en PostgreSQL (Neon) a través de una API en Vercel (`api/`).
-5. **Limitaciones y trabajo futuro (1 min):** backend con base de datos, precios desde inventario real, más reglas (altura de cooler, largo de GPU), panel de administración para la tienda.
+5. **Limitaciones y trabajo futuro (1 min):** pasarela de pago en línea, notificaciones por correo, más reglas físicas (altura de cooler, largo de GPU).
 6. **Cierre + preguntas.**
 
 ## Reglas de compatibilidad que implementamos
@@ -37,11 +37,11 @@ Esto es un apoyo para ordenar la presentación; las palabras las ponen ustedes.
 
 ## Preguntas que probablemente les hagan
 - **¿Por qué React / TypeScript?** Componentes reutilizables y tipos que evitan errores (p. ej. una pieza sin socket).
-- **¿Cómo le llega el pedido a la tienda?** Por WhatsApp: la página arma el mensaje y el cliente lo envía. Sin backend, la tienda no ve el pedido hasta que llega ese mensaje (se dice así en pantalla). Siguiente paso: API + panel de pedidos.
+- **¿Cómo le llega el pedido a la tienda?** Al confirmar, el servidor valida precios/stock y guarda el pedido en PostgreSQL para que aparezca en el panel de administración (**Pendientes**), y además se abre WhatsApp con el mensaje y código `T27-...` redactado para el cliente.
 - **¿Hay que registrarse para comprar?** No. La cuenta solo sirve para guardar builds.
 - **¿Los usuarios son reales?** Sí: se guardan en PostgreSQL con la clave cifrada con scrypt y sal (nunca en texto), y sesiones con token aleatorio del que solo se guarda el hash. El rol de administrador lo valida el servidor.
-- **¿De dónde salen los precios?** Del catálogo de la tienda, cargado en un archivo; el siguiente paso es conectarlo al inventario.
-- **¿Qué pasa si la tienda cambia un precio?** Se edita un solo archivo; sin tocar la lógica.
+- **¿De dónde salen los precios?** De la base de datos PostgreSQL; el administrador puede editar precios, existencias y piezas en **Admin → Inventario**.
+- **¿Qué pasa si la tienda cambia un precio?** Se actualiza desde el panel de administración en PostgreSQL y todos los clientes ven el cambio al instante.
 - **¿Qué no valida?** Altura del cooler, largo de la GPU, consumo exacto (usa la potencia recomendada del fabricante).
-- **¿Por qué IVA 16%?** Es la tasa general en Venezuela; está en una constante (`TAX_RATE`).
-- **¿Cómo escala?** Mover `data/` a una API + base de datos; el front no cambia su lógica.
+- **¿Por qué IVA 16%?** Es la tasa general en Venezuela; está en `TAX_RATE` (tanto en el cliente como validado en el servidor).
+- **¿Cómo escala?** La arquitectura ya separa interfaz React, API serverless en Vercel y PostgreSQL (Neon), lista para crecer con más categorías, marcas o pasarela de pagos.
